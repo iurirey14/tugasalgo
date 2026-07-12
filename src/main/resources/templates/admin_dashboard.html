@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Panel Manajemen CueMaster</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+</head>
+<body class="bg-slate-950 text-white font-sans p-6 md:p-10">
+    <div class="max-w-7xl mx-auto animate__animated animate__fadeIn">
+        
+        <div class="flex justify-between items-center mb-8 bg-slate-900 p-6 rounded-2xl border border-amber-500/20 shadow-xl">
+            <div>
+                <h1 class="text-2xl font-black text-amber-400 flex items-center gap-2">🛡️ DASHBOARD MONITORING KASIR</h1>
+                <p class="text-xs text-slate-400">Validasi pembayaran online, pengawasan meja, dan kontrol sistem waktu otomatis.</p>
+            </div>
+            <a href="/" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-4 py-2 rounded-xl font-medium text-sm transition border border-slate-700">Lihat Meja Utama</a>
+        </div>
+
+        <div class="bg-slate-900/80 backdrop-blur-md p-6 rounded-2xl shadow-2xl border border-slate-800">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-800 text-slate-400 text-xs uppercase tracking-wider">
+                            <th class="py-4 px-3">Pelanggan</th>
+                            <th class="py-4 px-3 text-center">Meja</th>
+                            <th class="py-4 px-3">Jadwal Mulai</th>
+                            <th class="py-4 px-3">Durasi</th>
+                            <th class="py-4 px-3">Status Sewa</th>
+                            <th class="py-4 px-3">Status Bayar</th>
+                            <th class="py-4 px-3 text-amber-400">⏱️ Kontrol Batas Waktu (10 Mnt)</th>
+                            <th class="py-4 px-3 text-center">Tindakan Kasir</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-sm divide-y divide-slate-800/40">
+                        <tr th:each="b : ${bookings}" class="hover:bg-slate-800/20 transition">
+                            <td class="py-4 px-3 font-bold text-slate-200" th:text="${b.customerName}">Rey</td>
+                            <td class="py-4 px-3 text-center font-mono font-bold text-sky-400" th:text="${'0' + b.tableNumber}">01</td>
+                            <td class="py-4 px-3 text-xs text-slate-400" th:text="${b.bookingTime}">-</td>
+                            <td class="py-4 px-3 font-medium" th:text="${b.duration + ' Jam'}">1 Jam</td>
+                            
+                            <td class="py-4 px-3">
+                                <span th:classappend="${b.status == 'APPROVED'} ? 'text-emerald-400' : (${b.status == 'REJECTED'} ? 'text-red-500' : 'text-amber-500')"
+                                      class="font-extrabold text-xs tracking-wide uppercase px-2 py-1 rounded bg-slate-950" th:text="${b.status}">PENDING</span>
+                            </td>
+
+                            <td class="py-4 px-3">
+                                <a th:href="@{'/admin/toggle-pay/' + ${b.id}}"
+                                   th:classappend="${b.paymentStatus == 'LUNAS'} ? 'text-emerald-400 bg-emerald-950/40 border-emerald-500/30' : 'text-red-400 bg-red-950/40 border-red-500/30'"
+                                   class="inline-block px-2.5 py-1 rounded-lg border font-black text-xs hover:scale-105 transition shadow-inner" 
+                                   th:text="${b.paymentStatus}">
+                                   BELUM BAYAR
+                                </a>
+                            </td>
+
+                            <td class="py-4 px-3 text-xs">
+                                <span th:classappend="${#strings.contains(b.infoWaktu, '⚠️')} ? 'text-red-400 font-bold' : 'text-slate-300'"
+                                      th:text="${b.infoWaktu}">-</span>
+                            </td>
+
+                            <td class="py-4 px-3 text-center">
+                                <div th:if="${#strings.contains(b.status, 'PENDING')}" class="flex justify-center gap-1.5">
+                                    <a th:href="@{'/admin/approve/' + ${b.id}}" class="text-[11px] bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black px-2.5 py-1.5 rounded-lg transition uppercase">Setuju</a>
+                                    <a th:href="@{'/admin/reject/' + ${b.id}}" class="text-[11px] bg-red-600 hover:bg-red-700 text-white font-black px-2.5 py-1.5 rounded-lg transition uppercase">Tolak</a>
+                                </div>
+                                <span th:if="${!#strings.contains(b.status, 'PENDING')}" class="text-xs text-slate-600 italic">Selesai diarsip</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>
